@@ -174,6 +174,17 @@ describe('astro build output', () => {
       expect(projects).not.toMatch(/\d+\s+repos\b/);
     });
 
+    it('describes kingpin as building a crime empire, and never as a game "for adults"', () => {
+      const description = 'a single-player, first-person crime drama. you check in at a motel with $120 and build a crime empire from there. in development on unreal engine 5.9, built with a fleet of coding agents.';
+      const html = readFileSync(resolve(DIST, 'index.html'), 'utf-8');
+      const projects = html.slice(html.indexOf('id="projects"'), html.indexOf('id="contact"'));
+      expect(projects).toContain(`// ${description}`);
+      expect(readFileSync(resolve(DIST, 'llms.txt'), 'utf-8')).toContain(`- kingpin: ${description}`);
+      // The same text feeds the card, the JSON-LD VideoGame node and llms.txt.
+      expect(html).not.toMatch(/for adults/i);
+      expect(readFileSync(resolve(DIST, 'llms.txt'), 'utf-8')).not.toMatch(/for adults/i);
+    });
+
     it('marks kingpin as in development in the card status, and gives no other card a status', () => {
       const html = readFileSync(resolve(DIST, 'index.html'), 'utf-8');
       const projects = html.slice(html.indexOf('id="projects"'), html.indexOf('id="contact"'));

@@ -31,7 +31,7 @@ export const tool: Tool = {
 export const game: Game = {
   title: 'kingpin',
   description:
-    'a single-player, first-person crime drama for adults. you check in at a motel with $120 and build an organization from there. in development on unreal engine 5.9, built with a fleet of coding agents.',
+    'a single-player, first-person crime drama. you check in at a motel with $120 and build a crime empire from there. in development on unreal engine 5.9, built with a fleet of coding agents.',
   tags: ['unreal engine', 'c++', 'game'],
   status: 'in development',
 };
