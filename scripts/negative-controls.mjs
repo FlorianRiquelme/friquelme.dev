@@ -76,8 +76,8 @@ async function expectTestFailure(name, grep, message, code = 'ASSERTION_FAILED')
 function pinnedHref() {
   const path = join(dist, 'blog/index.html');
   const html = readFileSync(path, 'utf8');
-  assert(html.includes('href="/blog/designing-for-the-operator/"'), 'dist has no pinned essay link to mutate');
-  writeFileSync(path, html.replace('href="/blog/designing-for-the-operator/"', 'href="/blog/designing-for-the-operator-mutated/"'));
+  assert(html.includes('href="/blog/screengrab-1-0/"'), 'dist has no pinned essay link to mutate');
+  writeFileSync(path, html.replace('href="/blog/screengrab-1-0/"', 'href="/blog/screengrab-1-0-mutated/"'));
 }
 
 function pageError() {
@@ -147,7 +147,7 @@ async function control(name, mutate, execute) {
 }
 
 try {
-  await control('mutated pinned link', pinnedHref, () => expectTestFailure('mutated-href', 'exact pinned essay', /operator-mutated/));
+  await control('mutated pinned link', pinnedHref, () => expectTestFailure('mutated-href', 'exact pinned essay', /screengrab-1-0-mutated/));
   await control('injected page error', pageError, () => expectTestFailure('page-error', '^/ renders', /negative control page error/));
   await control('deleted local asset', deleteAsset, () => expectTestFailure('deleted-asset', '^/ renders', /404 .*\/_astro\/.+\.css/));
   await control('occupied preview port', undefined, occupiedPort);

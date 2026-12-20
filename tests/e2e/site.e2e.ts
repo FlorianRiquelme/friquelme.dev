@@ -99,19 +99,19 @@ test('homepage to blog to the exact pinned essay and back', async ({ app, browse
   await expect(blog).toHaveAttribute('href', '/blog/');
   await blog.tap();
   await expect(browser).toHaveURL('/blog/');
-  const pinned = screen.getByRole('link', 'open pinned essay: designing for the operator');
-  await expect(pinned).toHaveAttribute('href', '/blog/designing-for-the-operator/');
+  const pinned = screen.getByRole('link', 'open pinned essay: screengrab: screenshot to agent in three keystrokes');
+  await expect(pinned).toHaveAttribute('href', '/blog/screengrab-1-0/');
   await pinned.getByRole('heading').scrollIntoView();
   expect(await browser.evaluate(() => {
-    const element = document.querySelector('a[aria-label="open pinned essay: designing for the operator"] :is(h1, h2, h3, h4, h5, h6)')!;
+    const element = document.querySelector('a[aria-label="open pinned essay: screengrab: screenshot to agent in three keystrokes"] :is(h1, h2, h3, h4, h5, h6)')!;
     const rect = element.getBoundingClientRect();
     return [0.2, 0.5, 0.8].every(fraction => element.contains(document.elementFromPoint(rect.left + rect.width * fraction, rect.top + rect.height / 2)));
   }), 'pinned heading is not covered').toBe(true);
   await pinned.tap();
-  await expect(browser).toHaveURL('/blog/designing-for-the-operator/');
-  await expect(screen.getByRole('heading', { level: 1 })).toHaveText('designing for the operator');
+  await expect(browser).toHaveURL('/blog/screengrab-1-0/');
+  await expect(screen.getByRole('heading', { level: 1 })).toHaveText('screengrab: screenshot to agent in three keystrokes');
   // The first section is the trial's content anchor for this journey.
-  await expect(screen.getByRole('heading', 'the difference between a ui and a console')).toBeVisible();
+  await expect(screen.getByRole('heading', 'the clunky part')).toBeVisible();
   await screen.getByRole('link', '< cd ../blog').tap();
   await expect(browser).toHaveURL('/blog/');
 });
