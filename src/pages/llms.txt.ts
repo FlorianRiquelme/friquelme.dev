@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 import type { APIContext } from 'astro';
 import { getPublishedPosts } from '../utils/blog';
-import { projects } from '../data/projects';
+import { tool, game } from '../data/projects';
 
 export async function GET(context: APIContext) {
   const posts = getPublishedPosts(await getCollection('blog'));
@@ -25,9 +25,8 @@ export async function GET(context: APIContext) {
   lines.push('');
   lines.push('## Projects');
   lines.push('');
-  for (const project of projects) {
-    lines.push(`- [${project.title}](${project.repo}): ${project.description}`);
-  }
+  lines.push(`- [${tool.title}](${tool.repo}): ${tool.description}`);
+  lines.push(`- ${game.title}: ${game.description}`);
   lines.push('');
   lines.push('## Blog posts');
   lines.push('');

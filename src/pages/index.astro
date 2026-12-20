@@ -18,7 +18,7 @@ import SectionHeader from '../components/content/SectionHeader.astro';
 import TerminalWindow from '../components/content/TerminalWindow.astro';
 import ProjectCard from '../components/content/ProjectCard.astro';
 
-import { featured, groups, projects } from '../data/projects';
+import { tool, game } from '../data/projects';
 ---
 
 <Layout
@@ -69,7 +69,7 @@ import { featured, groups, projects } from '../data/projects';
     <!-- Hero Bottom -->
     <div id="hero-bottom" class="flex flex-col items-center gap-8 w-full max-w-[900px] opacity-0 transition-opacity duration-700">
       <div class="sr-only">
-        <p id="profile-summary">Florian Riquelme is a senior software engineer based in Celle, Germany. Since October 2026 he works at SVO Netz GmbH, part of SVO-Gruppe, a regional energy and infrastructure provider (power, gas, water, fiber). As the first new hire in a growing team for internal software development, he builds, reviews and operates the group's own software, turns prototypes colleagues built at team offsites into tools they rely on every day, and looks after the group's Statamic-based customer websites svo.de and svo-netz.de. He has 9+ years shipping SaaS platforms, e-commerce, and web applications, works full-stack across PHP, React, TypeScript, Go, Swift, and AWS, and maintains open-source tools for working with coding agents, including screengrab, nachtschicht, claudefuel, and ddev-claude.</p>
+        <p id="profile-summary">Florian Riquelme is a senior software engineer based in Celle, Germany. Since October 2026 he works at SVO Netz GmbH, part of SVO-Gruppe, a regional energy and infrastructure provider (power, gas, water, fiber). As the first new hire in a growing team for internal software development, he builds, reviews and operates the group's own software, turns prototypes colleagues built at team offsites into tools they rely on every day, and looks after the group's Statamic-based customer websites svo.de and svo-netz.de. He has 9+ years shipping SaaS platforms, e-commerce, and web applications, works full-stack across PHP, React, TypeScript, Go, Swift, and AWS, maintains screengrab, an open-source macOS screenshot tool for working with coding agents, and is building Kingpin, a first-person crime drama game on Unreal Engine 5.9.</p>
       </div>
       {/* H1 stays brand-voice; SEO keywords ride on the <title> tag and Person schema. */}
       <h1 class="text-2xl font-semibold text-text-primary text-center md:text-4xl">
@@ -89,42 +89,31 @@ import { featured, groups, projects } from '../data/projects';
 
   <!-- Projects Section -->
   <section id="projects" class="flex flex-col gap-8 bg-bg-page px-5 py-12 md:gap-12 md:px-16 md:py-20">
-    <div class="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-      <SectionHeader
-        command="$ ls -la ~/projects"
-        description="// open-source tooling for working with ai agents"
-      />
-      <span class="text-xs text-text-muted">{projects.length} repos</span>
-    </div>
-    <div data-animate class="stagger-1">
-      <ProjectCard
-        title={featured.title}
-        description={featured.description}
-        link={featured.repo}
-        postLink={featured.postLink}
-        tags={featured.tags}
-        version={featured.version}
-        install={featured.install}
-      />
-    </div>
-    {groups.map((group) => (
-      <div class="flex flex-col gap-4">
-        <p class="text-[13px] text-text-tertiary font-mono">// {group.caption}</p>
-        <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {group.projects.map((project, i) => (
-            <div data-animate class={`stagger-${(i % 3) + 1}`}>
-              <ProjectCard
-                title={project.title}
-                description={project.description}
-                link={project.repo}
-                postLink={project.postLink}
-                tags={project.tags}
-              />
-            </div>
-          ))}
-        </div>
+    <SectionHeader
+      command="$ ls -la ~/projects"
+      description="// one tool i use every day, one game i'm building"
+    />
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div data-animate class="stagger-1">
+        <ProjectCard
+          title={tool.title}
+          description={tool.description}
+          link={tool.repo}
+          postLink={tool.postLink}
+          tags={tool.tags}
+          version={tool.version}
+          install={tool.install}
+        />
       </div>
-    ))}
+      <div data-animate class="stagger-2">
+        <ProjectCard
+          title={game.title}
+          description={game.description}
+          tags={game.tags}
+          status={game.status}
+        />
+      </div>
+    </div>
   </section>
 
   <Divider />
@@ -291,15 +280,22 @@ import { featured, groups, projects } from '../data/projects';
           "cssSelector": ["#profile-summary"]
         }
       },
-      ...projects.map((project) => ({
+      {
         "@type": "SoftwareSourceCode",
-        "name": project.title,
-        "description": project.description,
-        "codeRepository": project.repo,
-        "programmingLanguage": project.language,
+        "name": tool.title,
+        "description": tool.description,
+        "codeRepository": tool.repo,
+        "programmingLanguage": tool.language,
         "author": { "@id": "https://friquelme.dev/#person" },
-        "keywords": project.tags.join(", ")
-      }))
+        "keywords": tool.tags.join(", ")
+      },
+      {
+        "@type": "VideoGame",
+        "name": "Kingpin",
+        "description": game.description,
+        "author": { "@id": "https://friquelme.dev/#person" },
+        "keywords": game.tags.join(", ")
+      }
     ]
   })} />
 </Layout>

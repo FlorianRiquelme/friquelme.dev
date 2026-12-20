@@ -8,8 +8,9 @@ import { Window } from 'happy-dom';
 const ROOT = resolve(fileURLToPath(import.meta.url), '../../..');
 const DIST = resolve(ROOT, 'dist');
 
-const PROJECTS = [
-  'screengrab',
+const PROJECTS = ['screengrab', 'kingpin'];
+
+const RETIRED_PROJECTS = [
   'nachtschicht',
   'cmux-workspace-tools',
   'claudefuel',
@@ -84,9 +85,9 @@ describe('astro build output', () => {
   });
 
   describe('homepage internal links', () => {
-    it('links to /blog/designing-for-the-operator/ from the homepage', () => {
+    it('links to /blog/screengrab-1-0/ from the homepage', () => {
       const html = readFileSync(resolve(DIST, 'index.html'), 'utf-8');
-      expect(html).toContain('href="/blog/designing-for-the-operator/"');
+      expect(html).toContain('href="/blog/screengrab-1-0/"');
     });
   });
 
@@ -126,10 +127,8 @@ describe('astro build output', () => {
     it('names the employer and lists the projects', () => {
       const text = readFileSync(resolve(DIST, 'llms.txt'), 'utf-8');
       expect(text).toContain('SVO Netz GmbH');
-      expect(text).toContain('screengrab');
-      for (const name of PROJECTS) {
-        expect(text).toContain(`- [${name}](https://github.com/FlorianRiquelme/${name}): `);
-      }
+      expect(text).toContain('- [screengrab](https://github.com/FlorianRiquelme/screengrab): ');
+      expect(text).toContain('- kingpin: ');
     });
   });
 
@@ -141,9 +140,13 @@ describe('astro build output', () => {
       return JSON.parse(match![1])['@graph'];
     };
 
-    it('has exactly one SoftwareSourceCode per project and no cashmunk', () => {
+    it('has exactly one SoftwareSourceCode node and one VideoGame node for Kingpin, and no cashmunk', () => {
       const code = graph().filter((node) => node['@type'] === 'SoftwareSourceCode');
-      expect(code.map((node) => node.name).sort()).toEqual([...PROJECTS].sort());
+      expect(code).toHaveLength(1);
+      expect(code[0].name).toBe('screengrab');
+      const games = graph().filter((node) => node['@type'] === 'VideoGame');
+      expect(games).toHaveLength(1);
+      expect(games[0].name).toBe('Kingpin');
       expect(JSON.stringify(graph())).not.toMatch(/cashmunk/i);
     });
 
@@ -161,6 +164,47 @@ describe('astro build output', () => {
       const projects = html.slice(html.indexOf('id="projects"'), html.indexOf('id="contact"'));
       expect(projects).toContain('v1.0.0');
       expect(projects).toContain('brew install --cask FlorianRiquelme/tap/screengrab');
+    });
+
+    it('captions the section with the two things on it and shows no repo counter', () => {
+      const html = readFileSync(resolve(DIST, 'index.html'), 'utf-8');
+      const projects = html.slice(html.indexOf('id="projects"'), html.indexOf('id="contact"'));
+      // Astro escapes the apostrophe in "i'm".
+      expect(projects.replace(/&#39;|&#x27;/g, "'")).toContain("// one tool i use every day, one game i'm building");
+      expect(projects).not.toMatch(/\d+\s+repos\b/);
+    });
+
+    it('marks kingpin as in development in the card status, and gives no other card a status', () => {
+      const html = readFileSync(resolve(DIST, 'index.html'), 'utf-8');
+      const projects = html.slice(html.indexOf('id="projects"'), html.indexOf('id="contact"'));
+      const statuses = [...projects.matchAll(/<span data-card-status[^>]*>([^<]*)<\/span>/g)].map((match) => match[1].trim());
+      expect(statuses).toEqual(['in development']);
+    });
+
+    it('keeps the hover treatment on the screengrab card and gives none to the kingpin card', () => {
+      const html = readFileSync(resolve(DIST, 'index.html'), 'utf-8');
+      const projects = html.slice(html.indexOf('id="projects"'), html.indexOf('id="contact"'));
+      const cards = projects.split('<h3').slice(0, 2).map((before) => before.slice(before.lastIndexOf('class="group ')));
+      expect(cards).toHaveLength(2);
+      expect(cards[0]).toContain('hover:-translate-y-1');
+      expect(cards[1]).not.toContain('hover:');
+    });
+
+    it('shows screengrab and kingpin while omitting retired tools from the homepage and the llms.txt project list', () => {
+      const html = readFileSync(resolve(DIST, 'index.html'), 'utf-8');
+      const llms = readFileSync(resolve(DIST, 'llms.txt'), 'utf-8');
+      const llmsProjects = llms.slice(llms.indexOf('## Projects'), llms.indexOf('## Blog posts'));
+      for (const name of PROJECTS) {
+        expect(html).toContain(name);
+        expect(llmsProjects).toContain(name);
+      }
+      for (const name of RETIRED_PROJECTS) {
+        expect(html).not.toContain(name);
+        expect(llmsProjects).not.toContain(name);
+      }
+      expect(llmsProjects).toContain('- [screengrab](https://github.com/FlorianRiquelme/screengrab): ');
+      expect(llmsProjects).toContain('- kingpin: ');
+      expect(llmsProjects).not.toContain('- [kingpin]');
     });
   });
 
