@@ -1,0 +1,113 @@
+---
+title: "how to take a scrolling screenshot on a mac"
+description: "macos has no scrolling screenshot. three browser tricks for full web pages, and how i capture anything else that scrolls with screengrab."
+pubDate: 2026-12-20
+author: "florian riquelme"
+tags: ["tooling", "macos", "screengrab"]
+---
+
+import { Picture } from 'astro:assets';
+import Callout from '../components/blog/Callout.astro';
+import scrollCapture from '../assets/images/blog/screengrab-scroll-capture.png';
+
+<Callout>
+**tldr:** macOS has no built-in scrolling screenshot. for a whole web page, your browser can do it. for anything else that scrolls, i use [screengrab](https://github.com/FlorianRiquelme/screengrab): press Cmd+Shift+8, drag over the area, scroll, press Enter.
+</Callout>
+
+## what macos can and cannot do
+
+The Mac has three screenshot shortcuts. **Cmd+Shift+3** captures the whole screen. **Cmd+Shift+4** captures an area you drag. **Cmd+Shift+5** opens the Screenshot toolbar, which adds windows and screen recording.
+
+All three save what is on screen at that moment. None of them follows the content as you scroll, and that has not changed in macOS 26.
+
+So the answer depends on what you want to capture. A web page is the easy case. Everything else needs a tool that stitches frames together while you scroll.
+
+## a full web page, from the browser
+
+Every major browser can save a page from top to bottom. The option is just hidden in a different place in each one.
+
+### chrome and other chromium browsers
+
+1. Open the page and press **Option+Cmd+I** to open the developer tools.
+2. Press **Cmd+Shift+P** to open the command menu.
+3. Type `capture full size screenshot` and press Return.
+
+The browser downloads a PNG of the whole page.
+
+### firefox
+
+1. Right-click the page and choose **Take Screenshot**.
+2. Click **Save full page**.
+3. Download the image or copy it.
+
+### safari
+
+Choose **File > Export as PDF**. Safari writes the whole page into one PDF. It is a PDF and not an image, so it does not paste into a chat as a picture.
+
+## where the browser tricks stop
+
+These captures work on the page, not on what you see. That has three consequences.
+
+- **Panels that scroll on their own.** Web mail, chat apps and dashboards often scroll inside a panel while the page stays still. The browser captures the panel as it looks right now, not the whole conversation.
+- **Content that loads late.** Images that only load when you reach them can come out as empty boxes. Scroll to the bottom once before you capture.
+- **Anything that is not a web page.** A terminal, a settings pane, a long chat in a native app, a PDF viewer. The browser cannot help with any of these.
+
+The third one is where I kept ending up. Most of what I want to show a coding agent is not a web page.
+
+## anything that scrolls, with screengrab
+
+[screengrab](https://github.com/FlorianRiquelme/screengrab) is the macOS menu bar app I built for getting screenshots to coding agents. Scrolling capture is one of its modes, and it works on an area of the screen, so it does not care which app is underneath.
+
+1. Press **Cmd+Shift+8** and drag over the content you want.
+2. Scroll the app underneath from top to bottom.
+3. Press **Enter**.
+
+<Picture
+  src={scrollCapture}
+  formats={['avif', 'webp']}
+  widths={[600, 900, 1200]}
+  sizes="(max-width: 768px) 100vw, 900px"
+  alt="screengrab scrolling capture in progress. a dashed outline marks the selected area of a window. a panel beside it shows the stitched page so far, its height of 2,992 px, a Done button and a Cancel button."
+  loading="lazy"
+  decoding="async"
+  class="my-4 rounded border border-border-primary"
+/>
+
+While you scroll, a panel beside the area shows the stitched page as it grows, so you see what you will get before you commit. Enter opens the result in the preview. Esc cancels.
+
+Two details matter in practice:
+
+- **Sticky headers appear once.** Toolbars and headers that stay in place while the content moves are kept a single time, not repeated down the image.
+- **A sloppy scroll does not corrupt the result.** Frames that scroll back up, or that do not match the previous one confidently, are ignored.
+
+## what you do with the result
+
+The stitched image opens in the same preview as every other screengrab capture, so the same keys apply.
+
+- **Cmd+C** saves the image and copies its file path. Paste the path into Claude Code, Codex or any other agent that reads files, and it reads the image.
+- **Shift+Cmd+C** copies the image itself, for a chat or an issue.
+- **Cmd+S** saves it where you choose.
+- **Cmd+T** recognises the text on your Mac and copies it. Use it when the agent needs an error message word for word and not a picture of it.
+
+Long captures tend to contain things you did not mean to share. The preview has a **Blur** tool (B) that pixelates an area into large blocks, so the hidden text is gone from the file itself.
+
+## install
+
+```
+brew install --cask FlorianRiquelme/tap/screengrab
+```
+
+Open it once from `/Applications`. It has no Dock icon and lives in the menu bar. The first capture triggers the macOS Screen Recording permission prompt.
+
+## the limits
+
+- **macOS 26 (Tahoe) or later.** Older versions are not supported.
+- **You do the scrolling.** screengrab stitches what passes through the area. It does not scroll the app for you.
+- **Top to bottom.** Start at the top of what you want and scroll down.
+- **Not notarized.** The Homebrew cask removes the quarantine flag for you.
+
+If all you ever capture is web pages, the browser is enough and you need nothing else. If you keep taking four screenshots of one long thing and pasting them in order, this is the mode I built for that.
+
+---
+
+*repo at [github.com/FlorianRiquelme/screengrab](https://github.com/FlorianRiquelme/screengrab), MIT licensed. the launch post with the design choices is [screengrab: screenshot to agent in three keystrokes](/blog/screengrab-1-0/).*
