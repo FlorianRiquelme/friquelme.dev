@@ -15,6 +15,22 @@ function loadFrontmatter(slug: string): Record<string, string> {
   return out;
 }
 
+describe('screengrab-1-0 frontmatter', () => {
+  const fm = loadFrontmatter('screengrab-1-0');
+
+  it('has a description short enough to render fully in SERPs (≤155 chars)', () => {
+    expect(fm.description.length).toBeLessThanOrEqual(155);
+  });
+
+  it('keeps the load-bearing entities: screengrab, macos, paste, claude code', () => {
+    const desc = fm.description.toLowerCase();
+    expect(desc).toContain('screengrab');
+    expect(desc).toContain('macos');
+    expect(desc).toContain('paste');
+    expect(desc).toContain('claude code');
+  });
+});
+
 describe('designing-for-the-operator frontmatter', () => {
   const fm = loadFrontmatter('designing-for-the-operator');
 
@@ -27,5 +43,24 @@ describe('designing-for-the-operator frontmatter', () => {
     expect(desc).toContain('claudefuel');
     expect(desc).toContain('claude code');
     expect(desc).toContain('status bar');
+  });
+});
+
+describe('scrolling-screenshot-mac frontmatter', () => {
+  const fm = loadFrontmatter('scrolling-screenshot-mac');
+
+  it('titles the post with the search it answers', () => {
+    expect(fm.title).toBe('how to take a scrolling screenshot on a mac');
+  });
+
+  it('has a description short enough to render fully in SERPs (≤155 chars)', () => {
+    expect(fm.description.length).toBeLessThanOrEqual(155);
+  });
+
+  it('keeps the load-bearing entities: macos, scrolling screenshot, screengrab', () => {
+    const desc = fm.description.toLowerCase();
+    expect(desc).toContain('macos');
+    expect(desc).toContain('scrolling screenshot');
+    expect(desc).toContain('screengrab');
   });
 });

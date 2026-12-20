@@ -202,6 +202,31 @@ describe('astro build output', () => {
     });
   });
 
+  describe('scrolling screenshot post', () => {
+    const html = () => readFileSync(resolve(DIST, 'blog/scrolling-screenshot-mac/index.html'), 'utf-8');
+
+    it('is published with the title the search asks for', () => {
+      expect(html()).toContain('<title>how to take a scrolling screenshot on a mac · friquelme.dev</title>');
+    });
+
+    it('shows the capture in progress as a self-hosted picture with alt text', () => {
+      const picture = html().match(/<picture>[\s\S]*?<img\b([^>]*)>[\s\S]*?<\/picture>/);
+      expect(picture).not.toBeNull();
+      expect(picture![1]).toMatch(/\balt="screengrab scrolling capture in progress\./);
+      const src = picture![1].match(/\bsrc="([^"]+)"/)![1];
+      expect(src).toMatch(/^\/_astro\/screengrab-scroll-capture\.[^/]+\.png$/);
+      expect(existsSync(resolve(DIST, src.slice(1)))).toBe(true);
+    });
+
+    it('gives the shortcut, the install line and a link back to the launch post', () => {
+      const page = html();
+      expect(page).toContain('<strong>Cmd+Shift+8</strong>');
+      expect(page).toContain('brew install --cask FlorianRiquelme/tap/screengrab');
+      // The related-posts card and post navigation link there too, so match the body's own anchor.
+      expect(page).toContain('<a href="/blog/screengrab-1-0/">screengrab: screenshot to agent in three keystrokes</a>');
+    });
+  });
+
   describe('MDX rendering', () => {
     it('preserves reading time, heading links, code highlighting, and Astro components', async () => {
       const window = new Window();
