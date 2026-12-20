@@ -28,6 +28,23 @@ describe('ProjectCard postLink', () => {
   });
 });
 
+describe('ProjectCard without links', () => {
+  it('renders the status text and no anchor', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(ProjectCard, {
+      props: {
+        title: 'kingpin',
+        description: 'crime drama',
+        tags: ['game'],
+        status: 'in development',
+      },
+    });
+
+    expect(html).toContain('in development');
+    expect(html).not.toContain('<a');
+  });
+});
+
 describe('ProjectCard content', () => {
   it('prefixes the description with a comment marker once', async () => {
     const container = await AstroContainer.create();

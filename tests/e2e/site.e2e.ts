@@ -79,16 +79,16 @@ test('homepage navigation, project destinations and contact work', async ({ app,
   await expect(browser.locator('#contact-terminal')).toContainText('flo@friquelme.dev');
   await browser.locator('#projects').scrollIntoView();
   expect((await browser.evaluate(() => [...document.querySelectorAll('#projects a')].map(link => link.getAttribute('href') ?? ''))).sort()).toEqual([
-    '/blog/designing-for-the-operator/',
     '/blog/screengrab-1-0/',
-    'https://github.com/FlorianRiquelme/claudefuel',
-    'https://github.com/FlorianRiquelme/cmux-workspace-tools',
-    'https://github.com/FlorianRiquelme/ddev-claude',
-    'https://github.com/FlorianRiquelme/jev-kit',
-    'https://github.com/FlorianRiquelme/nachtschicht',
-    'https://github.com/FlorianRiquelme/openrouter-zdr',
     'https://github.com/FlorianRiquelme/screengrab',
   ].sort());
+  await expect(screen.getByRole('heading', 'kingpin')).toBeVisible();
+  await expect(browser.locator('#projects')).toContainText('in development');
+  expect(await browser.evaluate(() => {
+    const heading = [...document.querySelectorAll('#projects :is(h1, h2, h3, h4, h5, h6)')].find((element) => element.textContent?.trim() === 'kingpin');
+    const card = heading?.closest('.group');
+    return card ? card.querySelectorAll('a').length : -1;
+  })).toBe(0);
 });
 
 test('homepage to blog to the exact pinned essay and back', async ({ app, browser, screen }) => {
