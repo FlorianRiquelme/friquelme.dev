@@ -43,6 +43,24 @@ describe('ProjectCard without links', () => {
     expect(html).toContain('in development');
     expect(html).not.toContain('<a');
   });
+
+  it('has no hover treatment, because it leads nowhere', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(ProjectCard, {
+      props: { title: 'kingpin', description: 'crime drama', status: 'in development' },
+    });
+
+    expect(html).not.toContain('hover:');
+  });
+
+  it('keeps the hover treatment on a card that links to its repo', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(ProjectCard, {
+      props: { title: 'screengrab', description: 'screenshots', link: 'https://github.com/FlorianRiquelme/screengrab' },
+    });
+
+    expect(html).toContain('hover:-translate-y-1');
+  });
 });
 
 describe('ProjectCard content', () => {
