@@ -60,14 +60,16 @@ const Wrapper = isLinkCard ? 'a' : 'div';
       </div>
     )}
     <div class="mt-auto flex items-center justify-between">
-      {postLink && link ? (
+      {postLink ? (
         <>
           <a href={postLink} class="text-[11px] font-medium text-green-primary font-mono hover:text-green-bright transition-colors">
             read_post →
           </a>
-          <a href={link} class="text-[11px] font-medium text-text-tertiary font-mono hover:text-text-secondary transition-colors">
-            view_repo →
-          </a>
+          {link && (
+            <a href={link} class="text-[11px] font-medium text-text-tertiary font-mono hover:text-text-secondary transition-colors">
+              view_repo →
+            </a>
+          )}
         </>
       ) : link ? (
         <>
@@ -80,7 +82,7 @@ const Wrapper = isLinkCard ? 'a' : 'div';
         <>
           {stars > 0 && <span class="text-[11px] text-green-primary font-mono">★ {formatStars(stars)}</span>}
           {status && (
-            <span class="text-[11px] font-medium text-text-tertiary font-mono">{status}</span>
+            <span data-card-status class="text-[11px] font-medium text-text-tertiary font-mono">{status}</span>
           )}
         </>
       )}

@@ -166,6 +166,30 @@ describe('astro build output', () => {
       expect(projects).toContain('brew install --cask FlorianRiquelme/tap/screengrab');
     });
 
+    it('captions the section with the two things on it and shows no repo counter', () => {
+      const html = readFileSync(resolve(DIST, 'index.html'), 'utf-8');
+      const projects = html.slice(html.indexOf('id="projects"'), html.indexOf('id="contact"'));
+      // Astro escapes the apostrophe in "i'm".
+      expect(projects.replace(/&#39;|&#x27;/g, "'")).toContain("// one tool i use every day, one game i'm building");
+      expect(projects).not.toMatch(/\d+\s+repos\b/);
+    });
+
+    it('marks kingpin as in development in the card status, and gives no other card a status', () => {
+      const html = readFileSync(resolve(DIST, 'index.html'), 'utf-8');
+      const projects = html.slice(html.indexOf('id="projects"'), html.indexOf('id="contact"'));
+      const statuses = [...projects.matchAll(/<span data-card-status[^>]*>([^<]*)<\/span>/g)].map((match) => match[1].trim());
+      expect(statuses).toEqual(['in development']);
+    });
+
+    it('keeps the hover treatment on the screengrab card and gives none to the kingpin card', () => {
+      const html = readFileSync(resolve(DIST, 'index.html'), 'utf-8');
+      const projects = html.slice(html.indexOf('id="projects"'), html.indexOf('id="contact"'));
+      const cards = projects.split('<h3').slice(0, 2).map((before) => before.slice(before.lastIndexOf('class="group ')));
+      expect(cards).toHaveLength(2);
+      expect(cards[0]).toContain('hover:-translate-y-1');
+      expect(cards[1]).not.toContain('hover:');
+    });
+
     it('shows screengrab and kingpin while omitting retired tools from the homepage and the llms.txt project list', () => {
       const html = readFileSync(resolve(DIST, 'index.html'), 'utf-8');
       const llms = readFileSync(resolve(DIST, 'llms.txt'), 'utf-8');
