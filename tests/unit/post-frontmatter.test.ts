@@ -15,6 +15,22 @@ function loadFrontmatter(slug: string): Record<string, string> {
   return out;
 }
 
+describe('screengrab-1-0 frontmatter', () => {
+  const fm = loadFrontmatter('screengrab-1-0');
+
+  it('has a description short enough to render fully in SERPs (≤155 chars)', () => {
+    expect(fm.description.length).toBeLessThanOrEqual(155);
+  });
+
+  it('keeps the load-bearing entities: screengrab, macos, paste, claude code', () => {
+    const desc = fm.description.toLowerCase();
+    expect(desc).toContain('screengrab');
+    expect(desc).toContain('macos');
+    expect(desc).toContain('paste');
+    expect(desc).toContain('claude code');
+  });
+});
+
 describe('designing-for-the-operator frontmatter', () => {
   const fm = loadFrontmatter('designing-for-the-operator');
 
