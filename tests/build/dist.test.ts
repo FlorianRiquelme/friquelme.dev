@@ -202,7 +202,8 @@ describe('astro build output', () => {
       const page = html();
       expect(page).toContain('<strong>Cmd+Shift+8</strong>');
       expect(page).toContain('brew install --cask FlorianRiquelme/tap/screengrab');
-      expect(page).toContain('href="/blog/screengrab-1-0/"');
+      // The related-posts card and post navigation link there too, so match the body's own anchor.
+      expect(page).toContain('<a href="/blog/screengrab-1-0/">screengrab: screenshot to agent in three keystrokes</a>');
     });
   });
 
