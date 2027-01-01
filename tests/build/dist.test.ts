@@ -262,6 +262,34 @@ describe('astro build output', () => {
     });
   });
 
+  describe('pasting screenshots on a Mac', () => {
+    it('renders the built-in shortcuts before introducing screengrab and links to its source and related posts', async () => {
+      const window = new Window();
+      try {
+        const document = window.document;
+        document.body.innerHTML = readFileSync(
+          resolve(DIST, 'blog/paste-screenshot-claude-code-mac/index.html'), 'utf-8',
+        );
+
+        expect(document.querySelector('h1')?.textContent?.trim()).toBe(
+          'how to paste a screenshot into Claude Code and Codex on a Mac',
+        );
+        const callout = document.querySelector('article > div.border-green-primary\\/20:first-child');
+        expect(Array.from(callout?.querySelectorAll('strong') ?? [], key => key.textContent))
+          .toEqual(['Ctrl+Shift+Cmd+4', 'Ctrl+V']);
+        expect(callout?.querySelector('a')).toBeNull();
+        expect(document.querySelector('article a[href="https://github.com/FlorianRiquelme/screengrab"]')?.textContent)
+          .toBe('screengrab repository');
+        expect(document.querySelector('article a[href="/blog/screengrab-1-0/"]')?.textContent)
+          .toBe('launch post');
+        expect(document.querySelector('article a[href="/blog/scrolling-screenshot-mac/"]')?.textContent)
+          .toBe('how to take a scrolling screenshot on a Mac');
+      } finally {
+        await window.happyDOM.abort();
+      }
+    });
+  });
+
   describe('MDX rendering', () => {
     it('preserves reading time, heading links, code highlighting, and Astro components', async () => {
       const window = new Window();
