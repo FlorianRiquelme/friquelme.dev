@@ -1,0 +1,65 @@
+---
+title: "how to paste a screenshot into Claude Code and Codex on a Mac"
+description: "paste a Mac screenshot into Claude Code or Codex with Ctrl+V, attach a saved PNG, or use screengrab to copy a file path for repeat captures."
+pubDate: 2027-01-01
+author: "florian riquelme"
+tags: ["tooling", "macos", "claude-code", "codex", "screengrab"]
+---
+
+import Callout from '../components/blog/Callout.astro';
+
+<Callout>
+To paste a screenshot into Claude Code on a Mac, press **Ctrl+Shift+Cmd+4**, drag over the area, then press **Ctrl+V** at the Claude Code prompt. The same shortcut works at the Codex CLI prompt with the default binding. macOS puts the screenshot on the clipboard, and the CLI attaches it.
+</Callout>
+
+## paste the image from the clipboard
+
+The extra **Ctrl** in the capture shortcut matters. **Shift+Cmd+4** saves a file, normally to your Desktop. **Ctrl+Shift+Cmd+4** copies the selected area to the clipboard. Add **Ctrl** to **Shift+Cmd+3** if you want the entire screen instead. [Apple's screenshot shortcuts](https://support.apple.com/en-us/102646)
+
+In Claude Code, look for an `[Image #1]` chip in the prompt before you send it. Anthropic also documents **Cmd+V** for image paste in iTerm2. In Codex CLI, use **Ctrl+V** with the default keybinding. If your terminal intercepts the shortcut, try a saved file. [Claude Code shortcuts](https://code.claude.com/docs/en/interactive-mode#keyboard-shortcuts) · [Codex CLI image paste](https://github.com/openai/codex/issues/31685)
+
+Give the agent something to check. “Look at the gap between the Save button and the bottom of the dialog. Find the CSS rule that sets it.” The crop shows which dialog you mean. The prompt tells the agent what to look for.
+
+## use a file if paste fails
+
+If the screenshot is already on disk, keep it there. In Claude Code, give the prompt the path and ask Claude to read the image. You can also drag the file into the Claude Code window. [Claude Code image workflows](https://code.claude.com/docs/en/common-workflows#work-with-images)
+
+To start a Codex session with a saved image, pass the path with `--image`. Replace the example path with the actual PNG.
+
+```sh
+codex "Find the CSS that sets the gap below the Save button." --image "$HOME/Desktop/dialog.png"
+```
+
+The flag attaches the PNG to the initial prompt. [Codex CLI documentation](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
+
+A file gives you a reference you can name again later. If you're reporting a layout bug, save a narrow and a wide capture and say which viewport goes with each. A screenshot records how the dialog rendered at that moment. The viewport width and the steps to open it give the agent enough context to reproduce what you saw.
+
+## what screengrab puts on the clipboard
+
+The built-in shortcut is enough for a single crop. The part screengrab changes is the loop after the first capture. If you ask the agent to adjust that dialog and want to show the same area again, you can reuse the selection and get a new file to refer to in the next prompt.
+
+1. Press **Cmd+Shift+2** and drag over the dialog.
+2. In the preview, press **Cmd+C** for **Copy Path**. screengrab saves a PNG to `~/Library/Caches/Screengrab/`, copies its absolute path as text, and closes the preview.
+3. Focus the agent prompt and press **Cmd+V** to paste the path. Ask the agent to open it and inspect the gap.
+
+The clipboard contains text at step three, so the terminal's ordinary paste is the right action. The agent needs access to the actual PNG. If Claude Code or Codex is running on a remote machine, transfer the file first and use a path on that machine. Pasting your Mac's path transfers only the text.
+
+For the next pass, **Cmd+Shift+1** captures the same area or window again. Copy the new path and ask something specific. “Compare this with the previous capture. Is the bottom gap now the same as the side padding?” Both files can be opened again while they are still in the cache. By default, screengrab cleans up copied screenshots older than seven days. The menu bar's **Delete Copied Screenshots** setting controls that retention. [screengrab's capture and cache behavior](https://github.com/FlorianRiquelme/screengrab#the-core-loop)
+
+If the crop needs a pointer, draw an arrow in the preview before copying. The exported PNG includes the markup. To copy the image itself, press **Shift+Cmd+C** in the preview, then use the CLI's image-paste shortcut. [screengrab's preview controls](https://github.com/FlorianRiquelme/screengrab#more-ways-out-of-the-preview)
+
+**Copy Path** saves at 1x by default. If the crop includes fine detail, hold **Option** while pressing **Cmd+C** to keep the capture at full resolution. [screengrab's resolution controls](https://github.com/FlorianRiquelme/screengrab#the-core-loop)
+
+## install screengrab
+
+screengrab needs macOS 26 (Tahoe) or later.
+
+```sh
+brew install --cask FlorianRiquelme/tap/screengrab
+```
+
+Open Screengrab from Applications. It lives in the menu bar. On the first capture, grant Screen Recording permission in System Settings. If the next capture still fails, quit and reopen Screengrab. [Installation and permissions](https://github.com/FlorianRiquelme/screengrab#install)
+
+---
+
+*The code is in the [screengrab repository](https://github.com/FlorianRiquelme/screengrab). The [launch post](/blog/screengrab-1-0/) covers the design of Copy Path. If the evidence is below the fold, see [how to take a scrolling screenshot on a Mac](/blog/scrolling-screenshot-mac/).*

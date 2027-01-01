@@ -262,6 +262,51 @@ describe('astro build output', () => {
     });
   });
 
+  describe('pasting screenshots on a Mac', () => {
+    it('renders the built-in shortcuts before introducing screengrab and links to its source and related posts', async () => {
+      const window = new Window();
+      try {
+        const document = window.document;
+        document.body.innerHTML = readFileSync(
+          resolve(DIST, 'blog/paste-screenshot-claude-code-mac/index.html'), 'utf-8',
+        );
+
+        expect(document.querySelector('h1')?.textContent?.trim()).toBe(
+          'how to paste a screenshot into Claude Code and Codex on a Mac',
+        );
+        const callout = document.querySelector('article > div.border-green-primary\\/20:first-child');
+        expect(Array.from(callout?.querySelectorAll('strong') ?? [], key => key.textContent))
+          .toEqual(['Ctrl+Shift+Cmd+4', 'Ctrl+V']);
+        expect(callout?.querySelector('a')).toBeNull();
+        expect(callout?.textContent?.trim().replace(/^>\s*/, '')).toMatch(
+          /^To paste a screenshot into Claude Code on a Mac, press Ctrl\+Shift\+Cmd\+4,/,
+        );
+        expect(document.querySelector('main time')?.getAttribute('datetime')).toBe('2027-01-01T00:00:00.000Z');
+
+        expect(Array.from(document.querySelectorAll('article pre code'), code => code.textContent.trim()))
+          .toEqual([
+            'codex "Find the CSS that sets the gap below the Save button." --image "$HOME/Desktop/dialog.png"',
+            'brew install --cask FlorianRiquelme/tap/screengrab',
+          ]);
+        const copyPath = document.querySelector('article ol li:nth-child(2)');
+        expect(Array.from(copyPath?.querySelectorAll('strong') ?? [], key => key.textContent))
+          .toEqual(['Cmd+C', 'Copy Path']);
+        expect(copyPath?.querySelector('code')?.textContent).toBe('~/Library/Caches/Screengrab/');
+        const repeatCapture = document.querySelector('article p a[href$="#the-core-loop"]')?.parentElement;
+        expect(repeatCapture?.querySelector('strong')?.textContent).toBe('Cmd+Shift+1');
+        expect(repeatCapture?.textContent).toMatch(/cleans up copied screenshots older than seven days\./);
+        expect(document.querySelector('article a[href="https://github.com/FlorianRiquelme/screengrab"]')?.textContent)
+          .toBe('screengrab repository');
+        expect(document.querySelector('article a[href="/blog/screengrab-1-0/"]')?.textContent)
+          .toBe('launch post');
+        expect(document.querySelector('article a[href="/blog/scrolling-screenshot-mac/"]')?.textContent)
+          .toBe('how to take a scrolling screenshot on a Mac');
+      } finally {
+        await window.happyDOM.abort();
+      }
+    });
+  });
+
   describe('MDX rendering', () => {
     it('preserves reading time, heading links, code highlighting, and Astro components', async () => {
       const window = new Window();
