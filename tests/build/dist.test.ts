@@ -278,6 +278,23 @@ describe('astro build output', () => {
         expect(Array.from(callout?.querySelectorAll('strong') ?? [], key => key.textContent))
           .toEqual(['Ctrl+Shift+Cmd+4', 'Ctrl+V']);
         expect(callout?.querySelector('a')).toBeNull();
+        expect(callout?.textContent?.trim().replace(/^>\s*/, '')).toMatch(
+          /^To paste a screenshot into Claude Code on a Mac, press Ctrl\+Shift\+Cmd\+4,/,
+        );
+        expect(document.querySelector('main time')?.getAttribute('datetime')).toBe('2027-01-01T00:00:00.000Z');
+
+        expect(Array.from(document.querySelectorAll('article pre code'), code => code.textContent.trim()))
+          .toEqual([
+            'codex "Find the CSS that sets the gap below the Save button." --image "$HOME/Desktop/dialog.png"',
+            'brew install --cask FlorianRiquelme/tap/screengrab',
+          ]);
+        const copyPath = document.querySelector('article ol li:nth-child(2)');
+        expect(Array.from(copyPath?.querySelectorAll('strong') ?? [], key => key.textContent))
+          .toEqual(['Cmd+C', 'Copy Path']);
+        expect(copyPath?.querySelector('code')?.textContent).toBe('~/Library/Caches/Screengrab/');
+        const repeatCapture = document.querySelector('article p a[href$="#the-core-loop"]')?.parentElement;
+        expect(repeatCapture?.querySelector('strong')?.textContent).toBe('Cmd+Shift+1');
+        expect(repeatCapture?.textContent).toMatch(/cleans up copied screenshots older than seven days\./);
         expect(document.querySelector('article a[href="https://github.com/FlorianRiquelme/screengrab"]')?.textContent)
           .toBe('screengrab repository');
         expect(document.querySelector('article a[href="/blog/screengrab-1-0/"]')?.textContent)

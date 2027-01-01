@@ -22,7 +22,7 @@ Give the agent something to check. “Look at the gap between the Save button an
 
 ## use a file if paste fails
 
-If the screenshot is already on disk, keep it there. In Claude Code, give the prompt the path and ask Claude to read the image. You can also drag the file into the Claude Code window. If a filename has spaces, put the path in quotes. [Claude Code image workflows](https://code.claude.com/docs/en/common-workflows#work-with-images)
+If the screenshot is already on disk, keep it there. In Claude Code, give the prompt the path and ask Claude to read the image. You can also drag the file into the Claude Code window. [Claude Code image workflows](https://code.claude.com/docs/en/common-workflows#work-with-images)
 
 To start a Codex session with a saved image, pass the path with `--image`. Replace the example path with the actual PNG.
 
@@ -30,7 +30,7 @@ To start a Codex session with a saved image, pass the path with `--image`. Repla
 codex "Find the CSS that sets the gap below the Save button." --image "$HOME/Desktop/dialog.png"
 ```
 
-The flag attaches the PNG to the initial prompt. In an open session you can paste a readable local path and ask Codex to open the image as part of the task. [Codex CLI documentation](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
+The flag attaches the PNG to the initial prompt. [Codex CLI documentation](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
 
 A file gives you a reference you can name again later. If you're reporting a layout bug, save a narrow and a wide capture and say which viewport goes with each. A screenshot records how the dialog rendered at that moment. The viewport width and the steps to open it give the agent enough context to reproduce what you saw.
 
